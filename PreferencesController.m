@@ -29,15 +29,40 @@
 
 #import "PreferencesController.h"
 
+const double PreferencesMinimumCardScale = 0.5;
+const double PreferencesSliderUnitsPerScale = 100.0;
+static const int kSliderBoundsSearchIterations = 40;
+
 @implementation PreferencesController
 
-- (void)setCardSizeFromSliderValue:(double)sliderValue {
-    double scale = 0.5 + sliderValue / 100.0;
+- (NSSize)windowSizeForSliderValue:(double)sliderValue {
+    double scale = PreferencesMinimumCardScale + sliderValue / PreferencesSliderUnitsPerScale;
     CardView *view = [CardView cardView];
-    NSSize size = NSMakeSize(95 * scale, 140 * scale);
+    view.cardSize = NSMakeSize(CardViewDefaultSize.width * scale, CardViewDefaultSize.height * scale);
+    return [GameView windowSizeForCardView:view];
+}
+
+- (void)setCardSizeSliderValue:(double)sliderValue {
+    sliderValue = MAX(self.cardSizeSlider.minValue, MIN(self.cardSizeSlider.maxValue, sliderValue));
+    [self.cardSizeSlider setDoubleValue:sliderValue];
+    [self.defaults setDouble:sliderValue forKey:@"gameCardSize"];
+    [self setCardSizeFromSliderValue:sliderValue];
+}
+
+- (void)setCardSizeFromSliderValue:(double)sliderValue {
+    double scale = PreferencesMinimumCardScale + sliderValue / PreferencesSliderUnitsPerScale;
+    CardView *view = [CardView cardView];
+    NSSize size = NSMakeSize(CardViewDefaultSize.width * scale, CardViewDefaultSize.height * scale);
 
     [view setCardSize:size];
     [self.gameView setCardView:view];
+}
+
+- (void)previewCardSizeSliderValue:(double)sliderValue {
+    double scale = PreferencesMinimumCardScale + sliderValue / PreferencesSliderUnitsPerScale;
+    CardView *view = [CardView cardView];
+    view.cardSize = NSMakeSize(CardViewDefaultSize.width * scale, CardViewDefaultSize.height * scale);
+    [self.gameView setCardViewWithoutResizingWindow:view];
 }
 
 - (void)awakeFromNib {
@@ -51,9 +76,23 @@
 
     [self.superMove setState:[self.defaults boolForKey:@"gameSuperMove"] ? NSControlStateValueOn : NSControlStateValueOff];
 
+    NSWindow *gameWindow = self.gameView.window;
+    NSSize maxSize = gameWindow.maxSize;
+    double minimum = self.cardSizeSlider.minValue;
+    double maximum = self.cardSizeSlider.maxValue;
+    for (int i = 0; i < kSliderBoundsSearchIterations; i++) {
+        double value = (minimum + maximum) / 2.0;
+        NSSize size = [self windowSizeForSliderValue:value];
+        if (size.width <= maxSize.width && size.height <= maxSize.height)
+            minimum = value;
+        else
+            maximum = value;
+    }
+    self.cardSizeSlider.maxValue = minimum;
+    gameWindow.minSize = [self windowSizeForSliderValue:self.cardSizeSlider.minValue];
+
     cardSize = [self.defaults doubleForKey:@"gameCardSize"];
-    [self.cardSizeSlider setDoubleValue:cardSize];
-    [self setCardSizeFromSliderValue:cardSize];
+    [self setCardSizeSliderValue:cardSize];
 
     data = [self.defaults dataForKey:@"backgroundColour"];
     if (data) {
@@ -75,10 +114,7 @@
 }
 
 - (IBAction)cardSizeChanged:(id)sender {
-    double cardSize = [self.cardSizeSlider doubleValue];
-
-    [self.defaults setDouble:cardSize forKey:@"gameCardSize"];
-    [self setCardSizeFromSliderValue:cardSize];
+    [self setCardSizeSliderValue:self.cardSizeSlider.doubleValue];
 }
 
 - (IBAction)backgroundColourChosen:(id)sender {

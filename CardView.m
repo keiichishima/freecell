@@ -38,6 +38,9 @@
 static const CGFloat kImageEdgeMarginRatio = 0.02;
 static const CGFloat kCornerRoundRatio = 0.1;
 
+const NSSize CardViewDefaultSize = {95, 140};
+const CGFloat CardViewSmallOverlapDivisor = 4.75;
+
 @interface CardView ()
 @property(nonatomic, strong) NSMutableDictionary<NSString *, NSImage *> *svgCache;
 @end
@@ -52,7 +55,7 @@ static const CGFloat kCornerRoundRatio = 0.1;
     self = [super init];
     if (self) {
         _svgCache = [[NSMutableDictionary alloc] init];
-        _cardSize = NSMakeSize(95, 140);
+        _cardSize = CardViewDefaultSize;
     }
     return self;
 }
@@ -147,7 +150,7 @@ static const CGFloat kCornerRoundRatio = 0.1;
 }
 
 - (unsigned)smallOverlap {
-    return self.cardSize.height / 4.75;
+    return self.cardSize.height / CardViewSmallOverlapDivisor;
 }
 
 @end

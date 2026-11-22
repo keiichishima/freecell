@@ -33,6 +33,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+FOUNDATION_EXPORT const double PreferencesMinimumCardScale;
+FOUNDATION_EXPORT const double PreferencesSliderUnitsPerScale;
+
 @interface PreferencesController : NSObject
 
 // IBOutlet
@@ -51,6 +54,10 @@ NS_ASSUME_NONNULL_BEGIN
 - (IBAction)superMoveClicked:(id)sender;
 - (IBAction)cardSizeChanged:(id)sender;
 - (IBAction)backgroundColourChosen:(id)sender;
+
+- (NSSize)windowSizeForSliderValue:(double)sliderValue;
+- (void)setCardSizeSliderValue:(double)sliderValue;
+- (void)previewCardSizeSliderValue:(double)sliderValue;
 
 @end
 

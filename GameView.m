@@ -31,7 +31,17 @@
 #import "Card.h"
 #import "CardView.h"
 #import "Game.h"
+#import "PreferencesController.h"
 #import "Table.h"
+
+enum {
+    kGameViewMargin = 8,
+    kGameViewEdgeCount = 2,
+    kGameViewEdgeMargin = kGameViewEdgeCount * kGameViewMargin,
+    kGameViewCardRows = 2,
+    kGameViewVisibleOverlaps = 18,
+    kGameWindowExtraHeight = 22,
+};
 
 @implementation GameView
 
@@ -186,32 +196,50 @@
 {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     double sliderValue = [defaults doubleForKey:@"gameCardSize"];
-    double scale = 0.5 + sliderValue / 100.0;
+    double scale = PreferencesMinimumCardScale + sliderValue / PreferencesSliderUnitsPerScale;
     CardView *view = [CardView cardView];
 
-    [view setCardSize:NSMakeSize(95 * scale, 140 * scale)];
+    [view setCardSize:NSMakeSize(CardViewDefaultSize.width * scale, CardViewDefaultSize.height * scale)];
     _controller = newController;
     [self setCardView:view];
 }
 
-- (void)setCardView:(CardView *)newCardView {
-    NSSize size;
++ (CGFloat)windowWidthWithoutCards {
+    return kGameViewEdgeCount * kGameViewEdgeMargin + (TableNumberOfColumns - 1) * kGameViewMargin;
+}
 
++ (NSSize)windowSizePerCardScale {
+    return NSMakeSize(TableNumberOfColumns * CardViewDefaultSize.width,
+                      kGameViewCardRows * CardViewDefaultSize.height +
+                          kGameViewVisibleOverlaps * CardViewDefaultSize.height / CardViewSmallOverlapDivisor);
+}
+
++ (NSSize)windowSizeForCardView:(CardView *)cardView {
+    unsigned short cardWidth = cardView.cardSize.width;
+    unsigned short cardHeight = cardView.cardSize.height;
+    unsigned short smallOverlap = cardView.smallOverlap;
+    return NSMakeSize([self windowWidthWithoutCards] + cardWidth * TableNumberOfColumns,
+                      kGameViewEdgeCount * kGameViewEdgeMargin + (cardHeight + kGameViewMargin) * kGameViewCardRows +
+                          smallOverlap * kGameViewVisibleOverlaps + kGameWindowExtraHeight);
+}
+
+- (void)setCardView:(CardView *)newCardView {
+    [self setCardViewWithoutResizingWindow:newCardView];
+    [self.controller setWindowSize:[GameView windowSizeForCardView:newCardView]];
+}
+
+- (void)setCardViewWithoutResizingWindow:(CardView *)newCardView {
     _cardView = newCardView;
 
     // Calculate frame size
 
-    self.margin = 8;
-    self.edgeMargin = 2 * self.margin;
+    self.margin = kGameViewMargin;
+    self.edgeMargin = kGameViewEdgeMargin;
     self.overlap = [_cardView overlap];
     self.smallOverlap = [_cardView smallOverlap];
     self.cardWidth = [_cardView cardSize].width;
     self.cardHeight = [_cardView cardSize].height;
 
-    size = NSMakeSize(self.edgeMargin + (self.cardWidth + self.margin) * 8 - self.margin + self.edgeMargin,
-                      self.edgeMargin + (self.cardHeight + self.margin) * 2 + self.smallOverlap * 18 + self.edgeMargin);
-
-    [self.controller setWindowSize:NSMakeSize(size.width, size.height + 22)];
     [self setNeedsDisplay:YES];
 }
 
