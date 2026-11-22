@@ -52,6 +52,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property(nonatomic, assign) unsigned short smallOverlap;
 
 + (NSSize)windowSizeForCardView:(CardView *)cardView;
++ (CGFloat)windowWidthWithoutCards;
++ (NSSize)windowSizePerCardScale;
 - (void)setCardViewWithoutResizingWindow:(CardView *)cardView;
 
 @end

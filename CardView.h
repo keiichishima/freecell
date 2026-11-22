@@ -32,6 +32,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+FOUNDATION_EXPORT const NSSize CardViewDefaultSize;
+FOUNDATION_EXPORT const CGFloat CardViewSmallOverlapDivisor;
+
 @interface CardView : NSObject
 
 @property(nonatomic, assign) NSSize cardSize;

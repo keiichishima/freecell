@@ -134,14 +134,16 @@
 - (NSSize)windowWillResize:(NSWindow *)sender toSize:(NSSize)frameSize {
     if (!self.resizing) return frameSize;
 
-    double widthChange = (frameSize.width - self.liveResizeStartSize.width) / 760.0;
-    double heightChange = (frameSize.height - self.liveResizeStartSize.height) / (280.0 + 18.0 * 140.0 / 4.75);
+    NSSize sizePerScale = [GameView windowSizePerCardScale];
+    double widthChange = (frameSize.width - self.liveResizeStartSize.width) / sizePerScale.width;
+    double heightChange = (frameSize.height - self.liveResizeStartSize.height) / sizePerScale.height;
     NSSize currentSize = sender.frame.size;
-    double widthDelta = (frameSize.width - currentSize.width) / 760.0;
-    double heightDelta = (frameSize.height - currentSize.height) / (280.0 + 18.0 * 140.0 / 4.75);
+    double widthDelta = (frameSize.width - currentSize.width) / sizePerScale.width;
+    double heightDelta = (frameSize.height - currentSize.height) / sizePerScale.height;
     double change = fabs(widthDelta) >= fabs(heightDelta) ? widthChange : heightChange;
     NSSlider *slider = self.preferences.cardSizeSlider;
-    self.liveResizeValue = MAX(slider.minValue, MIN(slider.maxValue, self.liveResizeStartValue + change * 100.0));
+    self.liveResizeValue =
+        MAX(slider.minValue, MIN(slider.maxValue, self.liveResizeStartValue + change * PreferencesSliderUnitsPerScale));
     [self.preferences previewCardSizeSliderValue:self.liveResizeValue];
     return [self.preferences windowSizeForSliderValue:self.liveResizeValue];
 }
@@ -153,7 +155,10 @@
 
 - (void)windowDidResize:(NSNotification *)notification {
     if (self.resizing || self.settingWindowSize || self.preferences.defaults == nil) return;
-    double value = ((self.window.frame.size.width - 88.0) / 760.0 - 0.5) * 100.0;
+    double value = ((self.window.frame.size.width - [GameView windowWidthWithoutCards]) /
+                        [GameView windowSizePerCardScale].width -
+                    PreferencesMinimumCardScale) *
+                   PreferencesSliderUnitsPerScale;
     [self.preferences setCardSizeSliderValue:value];
 }
 

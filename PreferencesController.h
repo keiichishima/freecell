@@ -33,6 +33,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+FOUNDATION_EXPORT const double PreferencesMinimumCardScale;
+FOUNDATION_EXPORT const double PreferencesSliderUnitsPerScale;
+
 @interface PreferencesController : NSObject
 
 // IBOutlet
